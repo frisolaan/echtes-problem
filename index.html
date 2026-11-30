@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echtes Problem lösen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* VOICE: ruhige Werkbank für eine Schülerin, einen Schüler – klar, ermutigend, ohne Spielerei
+   IDEA: das bekannte Kartenset als Arbeitsheft – jede Karte eine Seite, darunter die eigene Lerndoku
+   PICTURE: der Making Circle als Navigationsring, die Karten-Illustrationen als Hilfen
+   COLOUR and TYPE: Navy und Papier der Karten, Phasenfarben als Akzent; Lexend + IBM Plex Mono
+   LAYOUT: Seitenleiste mit Schritten und Hilfen, rechts die aktuelle Karte; mobil gestapelt */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EDE8DC,#121126);--paper:light-dark(#FBF6EA,#1C1A33);--tile:light-dark(#FFFDF7,#25234A);--line:light-dark(#E3D9C2,#38355E);
+  --ink:light-dark(#1C1A33,#EEECF8);--soft:light-dark(#6B6880,#AAA7C6);--navy:#1C1A33;
+  --info:light-dark(#FFF4D6,#3A3418);--infob:light-dark(#F2DFA6,#5E5124);--warn:light-dark(#FDE8E4,#3E1F1C);--warnb:light-dark(#F3C1B6,#6E3329);--warnink:light-dark(#B4361F,#FF9C86);
+  --p0:#4C97FF;--p1:#E2558F;--p2:#E6A000;--p3:#FF7A1A;--p4:#2F9E5A;--p5:#20A3B8;--p6:#9966FF;--pt:#8A86A0;--pw:#B8D435;
+  --sans:Lexend,"Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+#app{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{background:var(--navy);color:#fff;padding:20px 16px 28px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.brand svg{width:58px;height:58px;flex:none}
+.brand h1{font:600 18px/1.15 var(--sans);margin:0}
+.brand p{margin:3px 0 0;font:500 12px var(--mono);color:#B9B6CC}
+.who{display:grid;grid-template-columns:1fr 70px;gap:6px;margin-bottom:16px}
+.who input{background:#2B2945;border:1px solid #3F3C63;border-radius:8px;padding:9px 10px;font-size:16px;color:#fff;width:100%}
+.who input::placeholder{color:#8F8CAD}
+.navh{font:600 11px var(--mono);letter-spacing:.08em;color:#9E9BBB;margin:16px 4px 6px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.steps button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:9px;padding:7px 8px;text-align:left;cursor:pointer;color:#E6E4F2;min-height:44px}
+.steps button:hover{background:#2B2945}
+.steps button.on{background:#fff;color:var(--navy)}
+.steps .n{width:28px;height:28px;flex:none;display:grid;place-items:center;font:700 13px var(--sans);color:var(--navy);background:var(--c);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.steps .t{flex:1;font-size:14px;line-height:1.25}
+.steps .ok{width:18px;height:18px;border-radius:50%;border:2px solid #55536E;flex:none}
+.steps .ok.y{background:var(--p4);border-color:var(--p4);box-shadow:inset 0 0 0 3px var(--navy)}
+.steps button.on .ok.y{box-shadow:inset 0 0 0 3px #fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:20px;padding:6px 11px;min-height:36px;font:600 13px var(--sans);cursor:pointer;background:var(--pw);color:var(--navy)}
+.chip.t{background:#55536E;color:#fff}
+.chip.on{outline:2px solid #fff;outline-offset:2px}
+.doku-btn{margin-top:18px;width:100%;border:1px solid #55536E;background:#2B2945;color:#fff;border-radius:10px;padding:11px;font-weight:600;cursor:pointer;min-height:44px}
+.doku-btn.on{background:#fff;color:var(--navy)}
+.store{font-size:12px;color:#9E9BBB;margin-top:10px;line-height:1.4}
+main{padding:clamp(16px,3vw,40px);max-width:1180px;width:100%}
+.card{background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(28,26,51,.08);
+  background-image:radial-gradient(var(--line) .7px,transparent .9px);background-size:13px 13px}
+.head{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:5px solid var(--acc)}
+.head.w{background:var(--pw);color:var(--navy);border-bottom-color:var(--navy)}
+.badge{width:52px;height:52px;flex:none;display:grid;place-items:center;font:700 19px var(--sans);color:var(--navy);background:var(--acc);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.head.w .badge{background:var(--navy);color:var(--pw)}
+.kick{font:500 12px var(--mono);color:#B9B6CC}.head.w .kick{color:#4D5A10}
+.kick b{color:var(--acc)}.head.w .kick b{color:var(--navy)}
+.head h2{font:600 clamp(22px,3vw,32px)/1.1 var(--sans);margin:3px 0 0;text-wrap:balance}
+.ring{margin-left:auto;width:54px;height:54px;flex:none}
+.body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:20px 22px}
+.col{display:flex;flex-direction:column;gap:14px}
+.ziel{background:var(--navy);color:#fff;border-radius:12px;padding:13px 16px;box-shadow:5px 5px 0 var(--acc)}
+.ziel small,.lbl{display:block;font:600 12px var(--mono);color:var(--soft);margin-bottom:6px}
+.ziel small{color:var(--acc)}
+.ziel p{margin:0;font:600 17px/1.4 var(--sans)}
+.tile{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.todo{list-style:none;margin:0;padding:0}
+.todo label{display:flex;gap:11px;align-items:flex-start;padding:7px 0;cursor:pointer;line-height:1.4}
+.todo input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc);flex:none}
+.todo input:checked + span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--acc)}
+.note{border-radius:12px;padding:10px 14px 10px 40px;position:relative;font-size:15px;line-height:1.45}
+.note::before{position:absolute;left:12px;top:11px;width:19px;height:19px;border-radius:50%;font:700 12px/19px var(--sans);text-align:center;color:#fff}
+.note.i{background:var(--info);border:1px solid var(--infob)}.note.i::before{content:"i";background:#E6A800}
+.note.x{background:var(--warn);border:1px solid var(--warnb)}.note.x::before{content:"!";background:#B4361F}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:7px 0 7px 18px;border-bottom:1px dashed var(--line);position:relative;font-size:15px;line-height:1.4}
+.list li:last-child{border-bottom:0}
+.list li::before{content:"";position:absolute;left:2px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.list b{font-weight:600}.list em{font-style:normal;color:var(--soft);display:block}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.plan div{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 6px;text-align:center;font-size:13px;line-height:1.25}
+.plan b{display:block;color:var(--acc);font-size:15px}
+.ill-box{background:#fff;border-radius:10px;padding:8px}
+.ill{width:100%;height:auto;display:block}
+.help{display:flex;flex-wrap:wrap;gap:8px}
+.help .chip{min-height:40px}
+.ext{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:7px 13px;font:600 14px var(--sans);text-decoration:none;min-height:40px}
+.ext::after{content:"↗";color:var(--acc)}
+/* Lerndoku */
+.doku{border-top:2px dashed var(--line);padding:20px 22px 24px;display:flex;flex-direction:column;gap:16px}
+.doku h3{margin:0;font:600 20px var(--sans)}
+.doku h3 span{font:500 13px var(--mono);color:var(--soft);margin-left:8px}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.field textarea,.field input{width:100%;font-size:16px;line-height:1.45;background:var(--tile);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.field textarea:focus,.field input:focus,.who input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.refl{background:var(--tile);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;gap:14px}
+.refl > b{font:600 16px var(--sans)}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale label{flex:1 1 120px}
+.scale input{position:absolute;opacity:0}
+.scale span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-size:14px;cursor:pointer;background:var(--paper);min-height:44px}
+.scale input:checked + span{background:var(--acc);color:var(--navy);border-color:var(--acc);font-weight:600}
+.scale input:focus-visible + span{outline:2px solid var(--ink)}
+.tests{display:flex;flex-direction:column;gap:12px}
+.test{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.test header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;min-height:44px;background:var(--navy);color:#fff}
+.btn.alt{background:var(--tile);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.btn.del{background:none;color:var(--warnink);border:1px solid var(--warnb)}
+.done{display:flex;align-items:center;gap:12px;border:2px dashed var(--soft);border-radius:12px;padding:12px 15px;cursor:pointer;font-weight:600}
+.done input{width:24px;height:24px;accent-color:var(--p4)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pre{white-space:pre-wrap;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:16px;font:15px/1.55 var(--sans);max-height:60vh;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{font-size:14px;color:var(--soft)}
+.sample{font-size:13px;color:var(--soft)}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto}
+  .steps{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .steps li{flex:none}
+  .steps .t{display:none}
+  .body{grid-template-columns:1fr}
+}
+@media(max-width:560px){.g2{grid-template-columns:1fr}.head{padding:14px}.body,.doku{padding:16px 14px}.ring{display:none}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+  <div class="brand"><svg id="bigring" viewBox="0 0 40 40" aria-hidden="true"></svg><div><h1>Ein echtes Problem lösen</h1><p>Making Circle · 6 Lektionen</p></div></div>
+  <div class="who"><input id="name" placeholder="Dein Name" aria-label="Dein Name"><input id="klasse" placeholder="Klasse" aria-label="Klasse"></div>
+  <div class="navh">Schritte</div>
+  <ul class="steps" id="steps"></ul>
+  <div class="navh">Hilfen</div>
+  <div class="chips" id="helps"></div>
+  <button class="doku-btn" id="dokuBtn">Meine Lerndoku ansehen</button>
+  <div class="store" id="store"></div>
+</aside>
+<main id="main"></main>
+</div>
+<script>
+const SVG = {
+bauteile: (() => {
+  const T = (i, label, icon) => { const c = i % 4, r = Math.floor(i / 4), x = c * 100, y = r * 100;
+    return `<g transform="translate(${x},${y})"><rect x="3" y="3" width="94" height="92" rx="9" fill="#fff" stroke="#EFE7D4" stroke-width="1.4"/>
+    <g transform="translate(50,40)">${icon}</g><text x="50" y="84" text-anchor="middle" class="baut-lb">${label}</text></g>`; };
+  let dots = ""; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) dots += `<circle cx="${-10 + j * 5}" cy="${-12 + i * 5}" r="1.4" fill="#F05A5A"/>`;
+  const mb = `<rect x="-32" y="-22" width="64" height="44" rx="5" fill="#1C1A33"/>${dots}<circle cx="-23" cy="-2" r="4.5" fill="#55536E"/><circle cx="23" cy="-2" r="4.5" fill="#55536E"/>
+    ${[-24,-12,0,12,24].map(x => `<rect x="${x-4}" y="12" width="8" height="10" rx="2" fill="#D4A63A"/>`).join("")}`;
+  const ds = `<rect x="-34" y="-15" width="68" height="30" rx="3" fill="#2F6FB5"/><circle cx="-16" cy="0" r="12" fill="#D3D7DE" stroke="#8A8F99" stroke-width="1.5"/><circle cx="-16" cy="0" r="6" fill="#9AA0AA"/>
+    <circle cx="16" cy="0" r="12" fill="#D3D7DE" stroke="#8A8F99" stroke-width="1.5"/><circle cx="16" cy="0" r="6" fill="#9AA0AA"/>${[-6,-2,2,6].map(x=>`<rect x="${x-1}" y="15" width="2" height="8" fill="#D4A63A"/>`).join("")}`;
+  const fm = `<rect x="-12" y="-28" width="24" height="16" rx="2" fill="#2F6FB5"/><path d="M-10,-12 h7 v30 a3.5,3.5 0 0 1 -7,0z M3,-12 h7 v30 a3.5,3.5 0 0 1 -7,0z" fill="#D4A63A"/>`;
+  const led = `<path d="M-9,8 V-8 A9,9 0 0 1 9,-8 V8 Z" fill="#E2558F"/><rect x="-11" y="8" width="22" height="4" rx="1" fill="#C43E76"/><path d="M-4,12 v14 M4,12 v10" stroke="#8A8F99" stroke-width="2"/>`;
+  const pz = `<circle r="20" fill="#1C1A33"/><circle r="7" fill="#55536E"/><path d="M14,14 q10,8 16,8" stroke="#E2464A" stroke-width="2" fill="none"/><path d="M8,18 q8,8 14,10" stroke="#1C1A33" stroke-width="2" fill="none"/>`;
+  const sv = `<rect x="-30" y="-2" width="60" height="6" rx="2" fill="#2E4C99"/><rect x="-21" y="-14" width="42" height="30" rx="3" fill="#3C5BA8"/><circle cx="-9" cy="-14" r="6" fill="#fff" stroke="#8A8F99"/><rect x="-28" y="-18" width="38" height="7" rx="3.5" fill="#fff" stroke="#8A8F99"/>`;
+  const pr = `<rect x="-26" y="-26" width="52" height="50" rx="3" fill="none" stroke="#1C1A33" stroke-width="3"/><line x1="-26" y1="-8" x2="26" y2="-8" stroke="#1C1A33" stroke-width="3"/>
+    <path d="M-2,-8 h10 l-5,8z" fill="#1C1A33"/><rect x="-12" y="10" width="24" height="10" rx="1.5" fill="#FF7A1A"/><rect x="-26" y="20" width="52" height="4" fill="#1C1A33"/>`;
+  const kt = `<path d="M-26,-6 L0,-18 L26,-6 L0,6z" fill="#D9B27C"/><path d="M-26,-6 L0,6 V26 L-26,14z" fill="#C49A5E"/><path d="M26,-6 L0,6 V26 L26,14z" fill="#B0874D"/><path d="M-13,-12 L13,0" stroke="#F2E2B8" stroke-width="4"/>`;
+  return `<svg viewBox="0 0 400 196" class="ill"><style>.baut-lb{font:500 12.5px Lexend,sans-serif;fill:#1C1A33}</style>
+   ${T(0,"micro:bit",mb)}${T(1,"Distanzsensor",ds)}${T(2,"Feuchtigkeit",fm)}${T(3,"LED",led)}${T(4,"Piezo",pz)}${T(5,"Servo",sv)}${T(6,"3D-Druck",pr)}${T(7,"Karton & Co.",kt)}</svg>`;
+})(),
+microbit: (() => {
+  let dots = ""; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) dots += `<circle cx="${164 + j * 18}" cy="${34 + i * 18}" r="4.2" fill="#F05A5A"/>`;
+  const P = [["0",78],["1",142],["2",206],["3V",270],["GND",334]];
+  let strips = ""; for (let x = 52; x < 362; x += 9) if (!P.some(p => Math.abs(p[1] - x) < 26)) strips += `<rect x="${x}" y="150" width="4" height="26" rx="1" fill="#D4A63A"/>`;
+  return `<svg viewBox="0 0 400 252" class="ill"><style>.micr-pl{font:700 15px Lexend,sans-serif;fill:#1C1A33}.micr-cp{font:500 11.5px Lexend,sans-serif;fill:#6B6880}.micr-bt{font:700 13px Lexend,sans-serif;fill:#fff}</style>
+   <rect x="40" y="8" width="320" height="170" rx="14" fill="#1C1A33"/>${dots}
+   <circle cx="94" cy="70" r="17" fill="#55536E"/><circle cx="94" cy="70" r="10" fill="#2B2940"/><text x="94" y="105" text-anchor="middle" class="micr-bt">A</text>
+   <circle cx="306" cy="70" r="17" fill="#55536E"/><circle cx="306" cy="70" r="10" fill="#2B2940"/><text x="306" y="105" text-anchor="middle" class="micr-bt">B</text>
+   ${strips}${P.map(([l,x]) => `<rect x="${x-22}" y="132" width="44" height="46" rx="8" fill="#D4A63A"/><circle cx="${x}" cy="152" r="10" fill="#1C1A33"/><text x="${x}" y="200" text-anchor="middle" class="micr-pl">${l}</text>`).join("")}
+   <path d="M58,212 h168" stroke="#4C97FF" stroke-width="3" stroke-linecap="round"/><text x="142" y="232" text-anchor="middle" class="micr-cp">Anschlüsse für Bauteile</text>
+   <path d="M254,212 h32" stroke="#E2464A" stroke-width="3" stroke-linecap="round"/><text x="270" y="232" text-anchor="middle" class="micr-cp">Plus</text>
+   <path d="M316,212 h36" stroke="#1C1A33" stroke-width="3" stroke-linecap="round"/><text x="334" y="232" text-anchor="middle" class="micr-cp">Minus</text></svg>`;
+})(),
+tinkercad: (() => {
+  const box = (dx, hole) => `<g transform="translate(${dx},0)">
+    <path d="M5,112 L90,74 L170,108 L85,150z" fill="#DCEBF7" stroke="#9CC3E4" stroke-width="1.2"/>
+    <path d="M33,100 L118,62 M61,88 L146,128 M47,124 L132,86" stroke="#B9D7EF" stroke-width="1"/>
+    <path d="M40,80 L90,62 L135,80 L85,98z" fill="#E8584B"/><path d="M40,80 L85,98 V132 L40,114z" fill="#C94337"/><path d="M85,98 L135,80 V114 L85,132z" fill="#A9372D"/>
+    ${hole === "cyl" ? `<path d="M69,48 V80 A18,7 0 0 0 105,80 V48z" fill="url(#hatch)" stroke="#8A8F99" stroke-width="1.2"/><ellipse cx="87" cy="48" rx="18" ry="7" fill="#E4E6EA" stroke="#8A8F99" stroke-width="1.2"/>`
+                     : `<ellipse cx="87" cy="80" rx="18" ry="7" fill="#5A2019"/>`}</g>`;
+  return `<svg viewBox="0 0 400 186" class="ill"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#D5D8DE"/><line x1="0" y1="0" x2="0" y2="6" stroke="#A7ACB5" stroke-width="2.4"/></pattern>
+   <marker id="ta" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#1C1A33"/></marker></defs>
+   <style>.tink-c{font:500 12px Lexend,sans-serif;fill:#1C1A33;text-anchor:middle}.tink-s{font:600 10.5px 'IBM Plex Mono',monospace;fill:#6B6880;text-anchor:middle}</style>
+   ${box(0,"cyl")}${box(225,"hole")}
+   <path d="M170,72 h44" stroke="#1C1A33" stroke-width="2.4" marker-end="url(#ta)"/><text x="196" y="60" class="tink-s">GRUPPIEREN</text>
+   <text x="88" y="176" class="tink-c">Würfel + «Bohrung»</text><text x="313" y="176" class="tink-c">gruppiert = Loch</text></svg>`;
+})(),
+spiel: `<svg viewBox="0 0 400 200" class="ill"><defs><marker id="da" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse"><path d="M0,0 L7,3.5 L0,7z" fill="#1C1A33"/></marker></defs>
+  <style>.spie-d{font:500 11.5px Lexend,sans-serif;fill:#1C1A33}.spie-m{font:600 10px 'IBM Plex Mono',monospace;fill:#B4361F}</style>
+  <path d="M90,40 V150 H310 V40 H290 V130 H110 V40z" fill="#FF7A1A"/>
+  <rect x="120" y="62" width="160" height="68" rx="3" fill="#2F6FB5"/><circle cx="165" cy="96" r="20" fill="#D3D7DE" stroke="#8A8F99" stroke-width="1.5"/><circle cx="235" cy="96" r="20" fill="#D3D7DE" stroke="#8A8F99" stroke-width="1.5"/>
+  <path d="M120,24 H280" stroke="#1C1A33" stroke-width="1.3" marker-start="url(#da)" marker-end="url(#da)"/><path d="M120,30 V58 M280,30 V58" stroke="#1C1A33" stroke-width=".8" stroke-dasharray="2 2"/>
+  <text x="200" y="17" text-anchor="middle" class="spie-d">1 · Bauteil messen</text>
+  <path d="M110,172 H290" stroke="#1C1A33" stroke-width="1.3" marker-start="url(#da)" marker-end="url(#da)"/><path d="M110,152 V178 M290,152 V178" stroke="#1C1A33" stroke-width=".8" stroke-dasharray="2 2"/>
+  <text x="200" y="194" text-anchor="middle" class="spie-d">2 · Öffnung = Bauteil + Spiel</text>
+  <path d="M86,96 H110 M60,96 H86" stroke="#B4361F" stroke-width="1.2"/><circle cx="115" cy="96" r="3" fill="#B4361F"/><text x="6" y="88" class="spie-m">SPIEL</text><text x="6" y="101" class="spie-m">0,3–0,5</text><text x="6" y="114" class="spie-m">MM</text>
+  <path d="M310,136 H360" stroke="#B4361F" stroke-width="1.2"/><circle cx="300" cy="136" r="3" fill="#B4361F"/><text x="322" y="108" class="spie-m">WAND</text><text x="322" y="121" class="spie-m">≥ 1,5 MM</text></svg>`
+};
+const CO = (n, x, y) => `<g><circle cx="${x}" cy="${y}" r="9" fill="#1C1A33" stroke="#fff" stroke-width="1.6"/><text x="${x}" y="${y+3.6}" text-anchor="middle" style="font:700 10px Lexend,sans-serif;fill:#fff">${n}</text></g>`;
+const WIN = (title) => `<rect x="1" y="1" width="398" height="226" rx="8" fill="#fff" stroke="#D8D0BC" stroke-width="1.4"/><path d="M1,9 a8,8 0 0 1 8,-8 h382 a8,8 0 0 1 8,8 v18 h-398z" fill="#1C1A33"/>
+  <circle cx="14" cy="14" r="3.2" fill="#E2464A"/><circle cx="25" cy="14" r="3.2" fill="#F2A900"/><circle cx="36" cy="14" r="3.2" fill="#2F9E5A"/><text x="50" y="18" style="font:500 10px 'IBM Plex Mono',monospace;fill:#B9B6CC">${title}</text>`;
+Object.assign(SVG, {
+microbit_back: (() => {
+  const P = [78,142,206,270,334];
+  return `<svg viewBox="0 0 400 214" class="ill"><style>.micr-t{font:500 12px Lexend,sans-serif;fill:#1C1A33}</style>
+   <rect x="40" y="46" width="320" height="140" rx="14" fill="#1C1A33"/>
+   <rect x="120" y="80" width="56" height="56" rx="3" fill="#2B2940"/><rect x="214" y="90" width="40" height="30" rx="2" fill="#2B2940"/><rect x="276" y="96" width="22" height="22" rx="2" fill="#2B2940"/>
+   <rect x="180" y="36" width="40" height="20" rx="3" fill="#B8BEC8"/><rect x="188" y="42" width="24" height="7" rx="2" fill="#6B6880"/>
+   <rect x="250" y="40" width="30" height="20" rx="2" fill="#EDEDED"/><rect x="255" y="46" width="20" height="8" fill="#BBB"/>
+   <rect x="140" y="52" width="18" height="14" rx="2" fill="#E9E9E9"/><circle cx="149" cy="59" r="4" fill="#1C1A33"/>
+   ${P.map(x => `<rect x="${x-22}" y="150" width="44" height="36" rx="8" fill="#D4A63A"/><circle cx="${x}" cy="166" r="9" fill="#1C1A33"/>`).join("")}
+   <path d="M200,34 V22" stroke="#1C1A33" stroke-width="1.2"/><text x="200" y="16" text-anchor="middle" class="micr-t">USB-Kabel</text>
+   <path d="M265,38 L300,22" stroke="#1C1A33" stroke-width="1.2"/><text x="304" y="20" class="micr-t">Batterie</text>
+   <path d="M146,50 L110,24" stroke="#1C1A33" stroke-width="1.2"/><text x="106" y="22" text-anchor="end" class="micr-t">Reset</text>
+   <text x="200" y="206" text-anchor="middle" style="font:500 11px Lexend,sans-serif;fill:#6B6880">Rückseite – Skizze</text></svg>`;
+})(),
+makecode: (() => {
+  let dots = ""; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) dots += `<circle cx="${46 + j * 6}" cy="${74 + i * 6}" r="1.6" fill="#F05A5A"/>`;
+  const cats = [["Grundlagen","#1E90FF"],["Eingabe","#D400D4"],["Musik","#E63022"],["LED","#5C2D91"],["Funk","#E3008C"],["Schleifen","#00AA00"],["Logik","#00A4A6"],["Variablen","#DC143C"],["Fortgeschritten","#8A86A0"]];
+  return `<svg viewBox="0 0 400 228" class="ill"><style>.make-c{font:500 9.5px Lexend,sans-serif;fill:#1C1A33}.make-b{font:500 9.5px Helvetica,Arial,sans-serif;fill:#fff}</style>${WIN("makecode.microbit.org")}
+   <rect x="8" y="32" width="100" height="150" rx="4" fill="#F3EDDF"/><rect x="24" y="60" width="68" height="50" rx="6" fill="#1C1A33"/>${dots}<circle cx="34" cy="85" r="4" fill="#55536E"/><circle cx="82" cy="85" r="4" fill="#55536E"/>
+   <rect x="14" y="190" width="88" height="22" rx="11" fill="#6E4FC8"/><text x="58" y="204" text-anchor="middle" class="make-b">Herunterladen</text>
+   <rect x="112" y="32" width="84" height="180" fill="#FAFAFC"/>${cats.map(([n,c],i)=>`<circle cx="122" cy="${46+i*17}" r="4" fill="${c}"/><text x="130" y="${49+i*17}" class="make-c">${n}</text>`).join("")}
+   <rect x="200" y="32" width="192" height="156" fill="#ECEEF3"/>
+   <rect x="214" y="46" width="84" height="22" rx="4" fill="#1E90FF"/><text x="224" y="61" class="make-b">beim Start</text>
+   <path d="M214,84 h110 v22 h-96 v20 h96 v12 h-110z" fill="#1E90FF"/><text x="224" y="99" class="make-b">dauerhaft</text>
+   <rect x="228" y="106" width="96" height="20" rx="3" fill="#4AA6FF"/><text x="236" y="120" class="make-b">zeige Zahl  0</text>
+   <rect x="200" y="194" width="110" height="18" rx="4" fill="#fff" stroke="#CFC8B5"/><text x="208" y="207" class="make-c">Mein Projekt</text>
+   <rect x="314" y="194" width="18" height="18" rx="3" fill="#fff" stroke="#CFC8B5"/><rect x="319" y="198" width="8" height="10" rx="1" fill="#6B6880"/>
+   ${CO(1,20,44)}${CO(2,186,214)}${CO(3,378,46)}${CO(4,12,201)}${CO(5,346,203)}</svg>`;
+})(),
+blocks: (() => {
+  const R = (x,y,w,c,t) => `<rect x="${x}" y="${y}" width="${w}" height="22" rx="4" fill="${c}"/><text x="${x+9}" y="${y+15}" class="bloc-b">${t}</text>`;
+  const P = (x,y,w,c,t) => `<rect x="${x}" y="${y+3}" width="${w}" height="16" rx="8" fill="${c}" stroke="rgba(0,0,0,.15)"/><text x="${x+w/2}" y="${y+14.5}" text-anchor="middle" class="bloc-b">${t}</text>`;
+  return `<svg viewBox="0 0 400 172" class="ill"><style>.bloc-b{font:500 11.5px Helvetica,Arial,sans-serif;fill:#fff}</style>
+   <path d="M6,6 h120 v22 h-104 v124 h104 v12 h-120z" fill="#1E90FF"/><text x="15" y="21" class="bloc-b">dauerhaft</text>
+   ${R(22,32,370,"#DC143C","setze  Abstand  auf")}${P(150,32,230,"#2699BF","ping trig P1  echo P2  Einheit cm")}
+   <path d="M22,58 h370 v22 h-354 v26 h354 v10 h-370z" fill="#00A4A6"/><text x="31" y="73" class="bloc-b">wenn</text>
+   ${P(66,58,108,"#00877F","Abstand  &gt;  0")}<text x="186" y="73" class="bloc-b">und</text>${P(212,58,120,"#00877F","Abstand  &lt;  10")}<text x="344" y="73" class="bloc-b">dann</text>
+   ${R(38,84,230,"#E63022","spiele Note  Mittleres C  für ½ Takt")}
+   ${R(22,120,180,"#1E90FF","pausiere (ms)  100")}</svg>`;
+})(),
+tinkercadui: (() => `<svg viewBox="0 0 400 228" class="ill"><defs><pattern id="h2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#D5D8DE"/><line x1="0" y1="0" x2="0" y2="5" stroke="#A7ACB5" stroke-width="2"/></pattern></defs>
+   <style>.tkui-c{font:500 9.5px Lexend,sans-serif;fill:#1C1A33}</style>${WIN("tinkercad.com")}
+   <rect x="1" y="28" width="398" height="22" fill="#F3EDDF"/>${[0,1,2,3,4,5].map(i=>`<rect x="${12+i*20}" y="33" width="13" height="12" rx="2" fill="#CFC8B5"/>`).join("")}
+   ${[0,1,2].map(i=>`<rect x="${222+i*20}" y="33" width="13" height="12" rx="2" fill="#8A86A0"/>`).join("")}
+   <rect x="324" y="32" width="66" height="15" rx="3" fill="#fff" stroke="#1C1A33"/><text x="357" y="43" text-anchor="middle" class="tkui-c">Exportieren</text>
+   <path d="M20,62 l14,-6 l14,6 l-14,6z" fill="#fff" stroke="#8A86A0"/><path d="M20,62 v14 l14,6 v-14z" fill="#E9E5DA" stroke="#8A86A0"/><path d="M48,62 v14 l-14,6 v-14z" fill="#D8D0BC" stroke="#8A86A0"/>
+   <path d="M40,206 L110,118 L300,118 L250,206z" fill="#DCEBF7" stroke="#9CC3E4"/>
+   ${[0,1,2,3,4].map(i=>`<path d="M${57+i*38},206 L${124+i*35},118" stroke="#B9D7EF"/>`).join("")}${[1,2,3].map(i=>`<path d="M${40+ (70*i/4)},${206-88*i/4} H${250+50*i/4}" stroke="#B9D7EF"/>`).join("")}
+   <path d="M150,160 l30,-12 l30,12 l-30,12z" fill="#E8584B"/><path d="M150,160 v20 l30,12 v-20z" fill="#C94337"/><path d="M210,160 v20 l-30,12 v-20z" fill="#A9372D"/>
+   <rect x="196" y="58" width="112" height="56" rx="4" fill="#fff" stroke="#CFC8B5"/><text x="204" y="72" class="tkui-c" style="font-weight:600">Form</text>
+   <rect x="204" y="80" width="46" height="26" rx="3" fill="#E8584B"/><text x="227" y="96" text-anchor="middle" style="font:500 7.5px Lexend;fill:#fff">Volumen</text>
+   <rect x="254" y="80" width="46" height="26" rx="3" fill="url(#h2)" stroke="#8A8F99"/><text x="277" y="96" text-anchor="middle" style="font:600 7.5px Lexend;fill:#1C1A33">Bohrung</text>
+   <rect x="316" y="56" width="76" height="160" fill="#FAFAFC"/><text x="324" y="70" class="tkui-c" style="font-weight:600">Grundformen</text>
+   <rect x="326" y="80" width="22" height="22" rx="2" fill="#E8584B"/><rect x="358" y="80" width="22" height="22" rx="11" fill="#FF9A3C"/>
+   <circle cx="337" cy="124" r="11" fill="#4C97FF"/><path d="M358,135 l11,-22 l11,22z" fill="#2F9E5A"/>
+   <rect x="326" y="146" width="22" height="22" rx="2" fill="url(#h2)" stroke="#8A8F99"/><rect x="358" y="146" width="22" height="22" rx="11" fill="url(#h2)" stroke="#8A8F99"/>
+   ${CO(1,80,188)}${CO(2,384,186)}${CO(3,192,58)}${CO(4,262,26)}${CO(5,388,26)}</svg>`)(),
+prusaslicer: (() => `<svg viewBox="0 0 400 228" class="ill"><style>.prus-c{font:500 9px Lexend,sans-serif;fill:#1C1A33}.prus-s{font:500 8px Lexend,sans-serif;fill:#6B6880}</style>${WIN("PrusaSlicer")}
+   <rect x="1" y="28" width="398" height="20" fill="#F3EDDF"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${12+i*20}" y="32" width="13" height="12" rx="2" fill="#CFC8B5"/>`).join("")}
+   <rect x="6" y="52" width="270" height="170" fill="#EEF0F3"/>
+   <path d="M40,200 L90,120 L250,120 L250,200z" fill="#3E3E46"/>${[1,2,3,4].map(i=>`<path d="M${40+10*i},${200-16*i} H250" stroke="#55555E"/>`).join("")}
+   <path d="M140,160 l26,-10 l26,10 l-26,10z" fill="#FF9A3C"/><path d="M140,160 v18 l26,10 v-18z" fill="#E07B20"/><path d="M192,160 v18 l-26,10 v-18z" fill="#C4661A"/>
+   ${[0,1,2,3,4].map(i=>`<rect x="12" y="${62+i*20}" width="16" height="16" rx="3" fill="${i===3?"#ED6B21":"#fff"}" stroke="#CFC8B5"/>`).join("")}
+   <rect x="282" y="52" width="112" height="170" fill="#FAFAFC"/>
+   ${[["Druckeinstellungen","0.20mm SPEED"],["Filament","Prusament PLA"],["Drucker","Original Prusa MK4"]].map(([a,b],i)=>`<text x="290" y="${68+i*32}" class="prus-s">${a}</text><rect x="290" y="${72+i*32}" width="98" height="15" rx="3" fill="#fff" stroke="#CFC8B5"/><text x="295" y="${83+i*32}" class="prus-c">${b}</text>`).join("")}
+   <text x="290" y="174" class="prus-s">Geschätzte Druckzeit</text><text x="290" y="186" class="prus-c" style="font-weight:600">42 min</text>
+   <rect x="292" y="196" width="96" height="20" rx="4" fill="#ED6B21"/><text x="340" y="210" text-anchor="middle" style="font:600 9.5px Lexend;fill:#fff">Jetzt slicen</text>
+   ${CO(1,200,138)}${CO(2,40,130)}${CO(3,380,60)}${CO(4,282,206)}</svg>`)(),
+mk4: (() => `<svg viewBox="0 0 400 232" class="ill"><style>.mk4-t{font:500 11px Lexend,sans-serif;fill:#1C1A33}</style>
+   <rect x="86" y="14" width="14" height="150" fill="#ED6B21"/><rect x="300" y="14" width="14" height="150" fill="#ED6B21"/><rect x="86" y="14" width="228" height="12" fill="#ED6B21"/>
+   <rect x="100" y="64" width="200" height="8" fill="#55555E"/><rect x="180" y="48" width="40" height="42" rx="3" fill="#1C1A33"/><path d="M193,90 h14 l-7,12z" fill="#B4361F"/>
+   <rect x="196" y="122" width="18" height="12" fill="#FF9A3C"/>
+   <rect x="110" y="134" width="180" height="7" fill="#C9CED6"/><rect x="110" y="141" width="180" height="6" fill="#3E3E46"/><rect x="190" y="147" width="20" height="17" fill="#3E3E46"/>
+   <rect x="60" y="164" width="280" height="18" rx="2" fill="#1C1A33"/>
+   <rect x="72" y="184" width="100" height="42" rx="4" fill="#1C1A33"/><rect x="80" y="190" width="56" height="30" rx="2" fill="#3A4A6B"/><circle cx="154" cy="205" r="9" fill="#9A9AA6" stroke="#C9CED6" stroke-width="2"/>
+   <rect x="172" y="188" width="6" height="12" fill="#B8BEC8"/>
+   ${CO(1,154,205)}${CO(2,190,194)}${CO(3,300,138)}${CO(4,226,100)}
+   <text x="246" y="104" class="mk4-t" style="fill:#B4361F">heiss!</text></svg>`)(),
+});
+
+</script>
+<script>
+{
+const CARDS = [{"NR": "0", "BADGE": "0", "TYP": "aufgabe", "PHASE": "0", "REIHE": "ECHTES PROBLEM", "TAGS": "START · LEKTION 1", "TITEL": "Ein echtes Problem lösen", "ZIEL": "Finde ein echtes Problem an deinem eigenen Lernplatz und entwickle einen Prototyp, der dort hilft.", "AUFGABE_TITEL": "So arbeitest du", "AUFGABE": ["Du wählst das Problem selbst – eines, das an deinem Lernplatz wirklich vorkommt.", "Du arbeitest nach dem Making Circle. Für jede Phase gibt es eine Karte. Die hellgrünen W-Karten erklären Geräte und Programme.", "Es gibt keine richtige Lösung. Dein Prototyp darf messen, piepsen, leuchten, sich bewegen – oder ganz anders funktionieren.", "Halte jede Phase in deiner Lerndoku fest. Am Schluss stellst du deine Lösung in 2 Minuten vor."], "HINWEIS": "Prototyp, Testen und Iterieren sind eine Schlaufe: Du darfst so oft zurück, wie deine Zeit reicht.", "WICHTIG": "", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Das hast du zur Verfügung", "BILD": "bauteile", "RECHTS2_TITEL": "Zeitplan", "RECHTS2_LISTE": ["L1|Problem, Verstehen", "L2|Verstehen, Ideen", "L3|Entscheid, Prototyp", "L4|Testen", "L5|Version 2", "L6|Iterieren, Pitch"], "LERNDOKU": ["Lerndoku anlegen: Name, Datum, Projekttitel"], "ABSCHLUSS": "Ich habe die Aufgabe verstanden."}, {"NR": "1", "BADGE": "1", "TYP": "aufgabe", "PHASE": "0", "REIHE": "ECHTES PROBLEM", "TAGS": "AUFGABE · LEKTION 1", "TITEL": "Ein Problem an deinem Lernplatz finden", "ZIEL": "Du findest ein Problem an deinem Lernplatz, das dich wirklich stört und das du mit den Bauteilen angehen kannst.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Schau deinen Lernplatz genau an und denk an die letzten Tage. Notiere mindestens 10 Dinge, die stören, ablenken oder schiefgehen.", "Frag 2–3 Mitschülerinnen oder Mitschüler: «Was stört dich an deinem Lernplatz?»", "Streiche alles, was nicht zu den Kriterien rechts passt.", "Wähle ein Problem und notiere: Was genau? Wann? Wie oft?", "Zeig deine Wahl der Lehrperson, bevor du weitermachst."], "HINWEIS": "Ein gutes Problem klingt am Anfang oft gar nicht technisch.", "WICHTIG": "", "RECHTS_TITEL": "Kriterien", "RECHTS_LISTE": ["Es passiert an deinem Lernplatz – du kannst es beobachten.", "Auch andere kennen es – du kannst sie befragen.", "Messen, Licht, Ton oder Bewegung könnten helfen.", "Es ist in 6 Lektionen machbar."], "RECHTS2_TITEL": "Beispiele – such dir lieber ein eigenes", "RECHTS2_LISTE": ["Beim Schreiben rutsche ich immer näher ans Blatt.", "Andere stören mich, wenn ich konzentriert arbeiten will.", "Die Pflanze auf meinem Pult vertrocknet."], "LERNDOKU": ["deine Problemsammlung", "dein Problem: was, wann, wie oft"], "ABSCHLUSS": "Die Lehrperson hat mein Problem gesehen."}, {"NR": "2", "BADGE": "2", "TYP": "verstehen", "PHASE": "1", "REIHE": "ECHTES PROBLEM", "TAGS": "VERSTEHEN · LEKTION 1–2", "TITEL": "Das Problem genau verstehen", "ZIEL": "Du findest heraus, wann und wie das Problem wirklich auftritt – bei dir und bei anderen.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Führe bis zur nächsten Lektion eine Strichliste: Jedes Mal, wenn das Problem auftritt – Uhrzeit und was du gerade gemacht hast.", "Bereite 4–5 offene Fragen vor (Beispiele rechts).", "Befrage 2 Mitschülerinnen oder Mitschüler, die das Problem auch kennen.", "Miss nach, wo es geht: z. B. Wie nah ist «zu nah»?", "Mach daraus eine Frage: «Wie könnte ich …?»"], "HINWEIS": "Frag nach Erlebnissen, nicht nach Lösungen. Die Lösung findest du später selbst.", "WICHTIG": "", "RECHTS_TITEL": "Gute Interviewfragen", "RECHTS_LISTE": ["«Erzähl: Wann hat dich das zuletzt gestört?»", "«Was machst du dann?»", "«Was ist das Schlimmste daran?»", "«Wen betrifft es sonst noch?»"], "RECHTS2_TITEL": "Beispiel für eine Frage", "RECHTS2_LISTE": ["«Wie könnte ich merken, dass ich beim Schreiben zu nah ans Blatt rutsche?»"], "LERNDOKU": ["Strichliste", "Interview-Notizen", "deine «Wie könnte ich …?»-Frage"], "ABSCHLUSS": "Meine Frage steht in der Lerndoku."}, {"NR": "3", "BADGE": "3", "TYP": "ideen", "PHASE": "2", "REIHE": "ECHTES PROBLEM", "TAGS": "LÖSUNGSANSÄTZE · LEKTION 2", "TITEL": "Viele Ideen statt einer", "ZIEL": "Du entwickelst mindestens drei verschiedene Lösungsideen zu deiner «Wie könnte ich …?»-Frage.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Lies deine Frage noch einmal laut.", "Skizziere 3 Ideen, die wirklich verschieden sind – nicht dreimal dasselbe.", "Beschrifte jede Skizze: Wo ist das Gerät? Was merkt es? Wie meldet es sich?", "Überleg noch nicht, ob es technisch klappt. Das prüfst du auf der nächsten Karte."], "HINWEIS": "Verrückte Ideen sind erlaubt. Oft steckt in ihnen der beste Teil der Lösung.", "WICHTIG": "", "RECHTS_TITEL": "So werden Ideen verschieden", "RECHTS_LISTE": ["Wo? – am Pult · an deinem Material · am Körper · über dem Platz", "Wie meldet es sich? – Ton · Licht · Bewegung · Anzeige", "Für wen? – für dich · für die anderen rundherum", "Wann? – immer · nur wenn etwas passiert"], "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": ["3 beschriftete Skizzen"], "ABSCHLUSS": "Ich habe 3 verschiedene Ideen skizziert."}, {"NR": "4", "BADGE": "4", "TYP": "ideen", "PHASE": "2", "REIHE": "ECHTES PROBLEM", "TAGS": "LÖSUNGSANSÄTZE · LEKTION 3", "TITEL": "Bauteile testen und entscheiden", "ZIEL": "Du findest heraus, was die Bauteile wirklich können, und wählst begründet eine deiner Ideen aus.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Teste die Bauteile, die deine Ideen brauchen: Was messen sie? In welchem Bereich? (Karte T1)", "Teste dein Signal dort, wo das Problem passiert: Merkt man es?", "Prüfe für jede Idee: Welche Bauteile braucht sie? Reichen die Anschlüsse?", "Lege 3 eigene Kriterien fest und bewerte damit jede Idee.", "Entscheide dich und begründe deine Wahl."], "HINWEIS": "", "WICHTIG": "Der micro:bit hat 3 Anschlüsse: P0, P1, P2. Mehr Bauteile gleichzeitig gehen nicht – plane damit.", "RECHTS_TITEL": "Beispiele für Kriterien", "RECHTS_LISTE": ["hilft an meinem Lernplatz wirklich", "stört die anderen nicht", "ist mit 3 Anschlüssen baubar", "ist in der Zeit machbar"], "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": ["Ergebnisse der Bauteil-Tests", "Bewertung der 3 Ideen", "Wahl mit Begründung"], "ABSCHLUSS": "Meine Idee ist gewählt und begründet."}, {"NR": "5", "BADGE": "5", "TYP": "prototyp", "PHASE": "3", "REIHE": "ECHTES PROBLEM", "TAGS": "PROTOTYP · LEKTION 3", "TITEL": "Version 1 – schnell und aus Karton", "ZIEL": "Du baust eine erste Version, die die wichtigste Funktion zeigt. Schön muss sie noch nicht sein.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Schreibe den Ablauf zuerst in Worten: «Wenn …, dann …».", "Programmiere in MakeCode (Karten W2, W3). Beginne mit dem kleinsten Teil, der funktioniert.", "Teste jeden Schritt sofort, bevor du den nächsten baust.", "Baue Halterung oder Gehäuse aus Karton und Klebeband. Noch nicht drucken!", "Fotografiere den Prototyp."], "HINWEIS": "Karton zuerst: So merkst du beim Testen, welche Form das Teil wirklich braucht – bevor du Zeit in den Druck steckst.", "WICHTIG": "", "RECHTS_TITEL": "Das kennst du aus Scratch", "RECHTS_LISTE": ["Input – Sensorwert oder Knopf|Eingabe, Pins", "Wenn–dann – «wenn … dann»|Logik", "Schlaufe – «dauerhaft»|Grundlagen", "Variable – z. B. Grenzwert|Variablen", "Output – Ton, Licht, Bewegung|Musik, LED, Pins"], "RECHTS2_TITEL": "", "RECHTS2_LISTE": ["Etwas funktioniert nicht? Prüfe zuerst Kabel und Pins, dann den Code."], "LERNDOKU": ["Ablauf in Worten", "Foto Version 1", "Screenshot des Codes"], "ABSCHLUSS": "Version 1 zeigt die wichtigste Funktion."}, {"NR": "6", "BADGE": "6", "TYP": "testen", "PHASE": "4", "REIHE": "ECHTES PROBLEM", "TAGS": "TESTEN · LEKTION 4", "TITEL": "Testen im echten Einsatz", "ZIEL": "Du findest heraus, ob dein Prototyp beim echten Arbeiten hilft – nicht nur beim Ausprobieren.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Plane den Test: Was soll passieren? Was erwartest du?", "Arbeite mindestens 15 Minuten normal an deinem Lernplatz – mit dem Prototyp.", "Lass eine Mitschülerin oder einen Mitschüler ihn am eigenen Platz ausprobieren. Erkläre dabei nichts.", "Frag danach: Was hat geholfen? Was hat gestört? Was war unklar?", "Fülle das Testprotokoll aus."], "HINWEIS": "Achte besonders darauf, was die Form deines Prototyps betrifft: Wo sitzt er, hält er, zeigt der Sensor richtig? Das brauchst du für Version 2.", "WICHTIG": "", "RECHTS_TITEL": "Testprotokoll – bei jedem Test", "RECHTS_LISTE": ["Was habe ich erwartet?", "Was ist passiert?", "Was sagt die Testperson?", "Was ändere ich als Nächstes?"], "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": ["Testprotokoll Test 1"], "ABSCHLUSS": "Test 1 ist protokolliert."}, {"NR": "7", "BADGE": "7", "TYP": "iterieren", "PHASE": "5", "REIHE": "ECHTES PROBLEM", "TAGS": "ITERIEREN · LEKTION 5", "TITEL": "Version 2 – konstruieren und drucken", "ZIEL": "Du konstruierst aus deinen Testergebnissen ein Teil, das genau passt – zum Beispiel eine Halterung, die den Sensor am Pult festhält.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Entscheide: Welches Teil braucht nach dem Test eine bessere Form?", "Miss die Bauteile mit dem Messschieber. Skizziere sie mit Massen.", "Konstruiere das Teil in Tinkercad (Karten T2, W4).", "Slice es in PrusaSlicer und prüfe die Druckzeit (Karte W5).", "Starte den Druck am MK4 (Karte W6). Während gedruckt wird, verbesserst du deinen Code."], "HINWEIS": "", "WICHTIG": "Druckzeit max. 60 Minuten. Ist das Teil zu gross, machst du es kleiner oder dünner.", "RECHTS_TITEL": "Gut konstruiert, wenn …", "RECHTS_LISTE": ["die Bauteile ohne Gewalt hineinpassen,", "Kabel und Stecker Platz haben,", "der Sensor in die richtige Richtung zeigt,", "man es an deinem Lernplatz befestigen kann."], "BILD_TITEL": "Messen und Spiel einplanen", "BILD": "spiel", "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": ["Mass-Skizze", "Screenshot aus Tinkercad"], "ABSCHLUSS": "Mein Teil wird gedruckt."}, {"NR": "8", "BADGE": "8", "TYP": "iterieren", "PHASE": "5", "REIHE": "ECHTES PROBLEM", "TAGS": "ITERIEREN · LEKTION 6", "TITEL": "Einbauen und nochmals testen", "ZIEL": "Du baust Version 2 zusammen und testest erneut – eine Änderung nach der anderen.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Baue das gedruckte Teil ein. Passt es? Wenn nicht: Was genau passt nicht?", "Teste Version 2 wieder beim echten Arbeiten – bei dir und bei jemand anderem.", "Protokolliere: Test 2, Test 3 …", "Ändere pro Runde nur eine Sache. So weisst du, was sie bewirkt."], "HINWEIS": "Auch ein Teil, das nicht passt, oder eine Änderung, die es schlechter macht, ist ein Ergebnis: Du weisst jetzt etwas, das du vorher nicht wusstest. Schreib es auf.", "WICHTIG": "", "RECHTS_TITEL": "Mögliche Stellschrauben", "RECHTS_LISTE": ["Ab welchem Wert reagiert dein Prototyp?", "Merkt man das Signal – oder ist es zu leise, zu schwach, zu spät?", "Sitzt der Sensor am richtigen Ort?", "Passt das Druckteil – oder braucht es Version 3?"], "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": ["Protokolle aller weiteren Tests", "Foto Version 2"], "ABSCHLUSS": "Ich habe mindestens zweimal getestet."}, {"NR": "9", "BADGE": "9", "TYP": "pitch", "PHASE": "6", "REIHE": "ECHTES PROBLEM", "TAGS": "PITCH · LEKTION 6", "TITEL": "Der 2-Minuten-Pitch", "ZIEL": "Du stellst deine Lösung in 2 Minuten so vor, dass alle verstehen, welches Problem sie löst.", "AUFGABE_TITEL": "Aufgabe", "AUFGABE": ["Bereite die 4 Teile vor (rechts). Pro Teil eine Notiz, kein ganzer Text.", "Übe einmal mit Stoppuhr. Länger als 2 Minuten? Kürzen.", "Zeige den Prototyp live. Klappt etwas nicht, erkläre, was passieren sollte.", "Beantworte danach Fragen aus dem Publikum."], "HINWEIS": "", "WICHTIG": "", "RECHTS_TITEL": "Aufbau", "RECHTS_LISTE": ["Problem – Was stört? Wann und wie oft? Wer kennt es noch?", "Lösung – Was macht dein Prototyp?", "Demo – Zeig es, Version 1 und Version 2.", "Ausblick – Was hast du beim Testen gelernt? Was wäre in Version 3 besser?"], "RECHTS2_TITEL": "Darauf achtet die Lehrperson", "RECHTS2_LISTE": ["Du hast das Problem genau untersucht – bei dir und bei anderen.", "Deine Änderungen sind mit Tests begründet.", "Deine Lerndoku ist vollständig."], "LERNDOKU": ["Pitch-Notizen", "Rückblick: Was machst du beim nächsten Projekt anders?"], "ABSCHLUSS": "Pitch gehalten, Lerndoku abgegeben."}, {"NR": "10", "BADGE": "T1", "TYP": "technik", "PHASE": "", "REIHE": "ECHTES PROBLEM", "TAGS": "TECHNIK · ELEKTRONIK", "TITEL": "Spickzettel Elektronik", "ZIEL": "Hier steht, wie du die Bauteile anschliesst und programmierst. Schlag nach, wenn du es brauchst.", "AUFGABE_TITEL": "So schliesst du an", "AUFGABE": ["Programmieren und laden: Karten W1 bis W3.", "Distanzsensor: Erweiterung «sonar» hinzufügen. VCC an 3V, GND an GND, Trig und Echo an je einen Pin.", "Piezo: ein Bein an P0, das andere an GND. Blöcke unter «Musik».", "LED: langes Bein über einen Widerstand (ca. 220 Ω) an einen Pin, kurzes Bein an GND.", "Feuchtigkeitsmesser: Signal an einen Pin, Wert lesen mit «analoge Werte von Pin» (0–1023)."], "HINWEIS": "Misst der Distanzsensor an 3V unzuverlässig? Melde dich bei der Lehrperson.", "WICHTIG": "Servo nie direkt an 3V anschliessen. Er braucht Batteriestrom – nur zusammen mit der Lehrperson.", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Die Anschlüsse am micro:bit", "BILD": "microbit", "RECHTS2_TITEL": "Merke", "RECHTS2_LISTE": ["Pro Pin genau ein Signal.", "Der Distanzsensor braucht 2 Pins: Trig und Echo.", "Alle Minus-Kabel kommen an GND."], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "11", "BADGE": "T2", "TYP": "technik", "PHASE": "", "REIHE": "ECHTES PROBLEM", "TAGS": "TECHNIK · 3D-DRUCK", "TITEL": "Spickzettel 3D-Druck", "ZIEL": "Hier steht, wie aus deiner Mass-Skizze ein Teil wird, das beim ersten Druck passt.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["Messen: mit dem Messschieber, in Millimetern, immer an der breitesten Stelle.", "Spiel: Öffnungen ca. 0,3–0,5 mm grösser als das Bauteil, sonst passt es nicht hinein.", "Wände: mindestens 1,5 mm dick, sonst bricht das Teil.", "Lage: Die grösste flache Seite liegt unten auf der Arbeitsebene. Vermeide Teile, die in der Luft hängen.", "Danach: exportieren (W4), slicen (W5), drucken (W6)."], "HINWEIS": "Unsicher, ob es passt? Druck zuerst nur die kritische Stelle als dünne Passprobe. Das geht viel schneller.", "WICHTIG": "Deinen ersten Druck startest du zusammen mit der Lehrperson.", "RECHTS_TITEL": "Gute Konstruktion – kurz geprüft", "RECHTS_LISTE": ["Alle Masse aus der Mass-Skizze übernommen?", "Spiel bei jeder Öffnung eingerechnet?", "Liegt das Teil flach auf der Arbeitsebene?"], "BILD_TITEL": "So entsteht ein Loch", "BILD": "tinkercad", "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "12", "BADGE": "W1", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "MICRO:BIT", "TITEL": "Der micro:bit", "ZIEL": "So gehst du sorgfältig mit dem micro:bit um – und so bekommt er Strom und dein Programm.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["Anschliessen: USB-Kabel in den micro:bit und in den Computer. So bekommt er Strom und dein Programm.", "Ohne Computer: Batteriehalter in den Batterie-Anschluss stecken.", "Programm laden: mit «Herunterladen» in MakeCode (Karte W2). Das Programm bleibt gespeichert, auch ohne Strom.", "Neu starten: Reset-Knopf auf der Rückseite drücken.", "Bauteile: mit Krokodilklemmen an die runden Anschlüsse 0, 1, 2, 3V, GND (Karte T1)."], "HINWEIS": "Lege den micro:bit nie auf Metall und biege nicht an den goldenen Anschlüssen.", "WICHTIG": "Bauteile nur umstecken, wenn der micro:bit keinen Strom hat. 3V und GND nie direkt verbinden.", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Die Anschlüsse hinten", "BILD": "microbit_back", "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "13", "BADGE": "W2", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "MAKECODE", "TITEL": "MakeCode – die Oberfläche", "ZIEL": "Hier programmierst du den micro:bit – mit Blöcken wie in Scratch.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["makecode.microbit.org im Browser öffnen (Chrome oder Edge) → «Neues Projekt» → Namen eingeben.", "Im Simulator (1) siehst du sofort, was dein Programm macht.", "Blöcke aus den Kategorien (2) in den Programmierbereich (3) ziehen.", "«Herunterladen» (4): Beim ersten Mal den micro:bit verbinden und bestätigen. Danach genügt ein Klick.", "Speichern (5): Projektname prüfen, auf das Speichersymbol klicken."], "HINWEIS": "Klappt das Verbinden nicht, wird eine .hex-Datei heruntergeladen. Zieh sie auf das Laufwerk MICROBIT.", "WICHTIG": "", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Skizze – so ist der Bildschirm aufgeteilt", "BILD": "makecode", "RECHTS2_TITEL": "", "RECHTS2_LISTE": ["Erweiterungen wie «sonar» findest du unten in den Kategorien unter «Fortgeschritten» → «Erweiterungen»."], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "14", "BADGE": "W3", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "PROGRAMMIEREN", "TITEL": "Mit Sensoren programmieren", "ZIEL": "So liest du einen Sensor aus und lässt den micro:bit darauf reagieren.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["Zuerst schauen: Zeig den Sensorwert mit «zeige Zahl» an. So siehst du, welche Werte vorkommen.", "Speichere den Wert in einer Variable, z. B. «Abstand».", "Vergleiche mit «wenn … dann» (Logik), z. B. Abstand kleiner als 10.", "Alles, was immer wieder geprüft werden soll, gehört in «dauerhaft».", "Den Grenzwert als Variable festlegen – dann änderst du ihn beim Testen schnell."], "HINWEIS": "Der Wert springt herum? Lass mit «pausiere (ms)» etwas Zeit zwischen zwei Messungen.", "WICHTIG": "Der Distanzsensor meldet 0, wenn nichts in Reichweite ist. Prüfe darum «Abstand > 0 und Abstand \u003c 10».", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Beispiel – Warnton unter 10 cm", "BILD": "blocks", "RECHTS2_TITEL": "", "RECHTS2_LISTE": [], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "15", "BADGE": "W4", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "TINKERCAD", "TITEL": "Tinkercad – die Oberfläche", "ZIEL": "In Tinkercad baust du dein Teil aus einfachen Grundformen zusammen.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["tinkercad.com öffnen und anmelden (Zugang: Lehrperson) → neues 3D-Design.", "Eine Grundform (2) auf die Arbeitsebene (1) ziehen.", "Form anklicken: im Form-Fenster (3) «Volumenkörper» oder «Bohrung» wählen.", "Masse: an den weissen Punkten ziehen – oder die Zahl anklicken und eintippen.", "Mehrere Formen markieren → «Gruppieren» oder «Ausrichten» (4).", "Fertig? «Exportieren» (5) → «.STL»."], "HINWEIS": "", "WICHTIG": "", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Skizze – so ist der Bildschirm aufgeteilt", "BILD": "tinkercadui", "RECHTS2_TITEL": "Tastenkürzel", "RECHTS2_LISTE": ["Strg + D|duplizieren", "D|auf Arbeitsebene absetzen", "Strg + ↑ ↓|heben, senken", "Strg + Z|rückgängig"], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "16", "BADGE": "W5", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "PRUSASLICER", "TITEL": "PrusaSlicer – zur Druckdatei", "ZIEL": "Der Slicer zerlegt dein Teil in Schichten und berechnet, wie lange der Druck dauert.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["Rechts prüfen (3): Drucker «Original Prusa MK4», Filament wie im Drucker eingelegt.", "STL-Datei ins Fenster ziehen (1).", "Teil hinlegen: Werkzeug «Auf Fläche legen» (2), dann die Fläche anklicken, die unten liegen soll.", "«Jetzt slicen» (4) → Druckzeit ablesen. Über 60 Minuten? Zurück zu Tinkercad.", "USB-Stick einstecken → exportieren. Vor dem Abziehen «Auswerfen» klicken."], "HINWEIS": "Stützmaterial nur einschalten, wenn Teile in der Luft hängen. Sonst bleibt es aus.", "WICHTIG": "", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Skizze – so ist der Bildschirm aufgeteilt", "BILD": "prusaslicer", "RECHTS2_TITEL": "", "RECHTS2_LISTE": ["In der Schichtvorschau siehst du jede Schicht. Prüfe, ob das Teil flach auf dem Druckbett liegt."], "LERNDOKU": [], "ABSCHLUSS": ""}, {"NR": "17", "BADGE": "W6", "TYP": "wissen", "PHASE": "", "REIHE": "GUT ZU WISSEN", "TAGS": "PRUSA MK4", "TITEL": "Prusa MK4 – drucken", "ZIEL": "So startest du deinen Druck – und so nimmst du das Teil heil vom Druckblatt.", "AUFGABE_TITEL": "So gehst du vor", "AUFGABE": ["Vorher: Liegt das Druckblatt (3) sauber auf? Ist Filament eingelegt? Sonst Lehrperson holen.", "USB-Stick einstecken (2). Mit dem Drehknopf (1) die Datei wählen, drücken, Druck bestätigen.", "Bleib bei der ersten Schicht dabei: Sie muss sauber am Blatt haften.", "Nach dem Druck abkühlen lassen. Druckblatt abnehmen und leicht biegen – das Teil löst sich.", "Druckblatt wieder auflegen, USB-Stick zurückbringen."], "HINWEIS": "Die erste Schicht löst sich oder wird zu «Spaghetti»? Druck abbrechen und Lehrperson holen.", "WICHTIG": "Düse (4) und Druckbett werden sehr heiss. Nie in den laufenden Drucker greifen.", "RECHTS_TITEL": "", "RECHTS_LISTE": [], "BILD_TITEL": "Skizze – Vorderansicht", "BILD": "mk4", "RECHTS2_TITEL": "", "RECHTS2_LISTE": ["Fass das Druckblatt nur am Rand an. Fett von den Fingern verhindert, dass der Druck haftet."], "LERNDOKU": [], "ABSCHLUSS": ""}];
+const PH = ["Aufgabe","Verstehen","Lösungsansätze","Prototyp","Testen","Iterieren","Pitch"];
+const PC = ["var(--p0)","var(--p1)","var(--p2)","var(--p3)","var(--p4)","var(--p5)","var(--p6)"];
+const TC = {aufgabe:"var(--p0)",verstehen:"var(--p1)",ideen:"var(--p2)",prototyp:"var(--p3)",testen:"var(--p4)",iterieren:"var(--p5)",pitch:"var(--p6)",technik:"var(--pt)",wissen:"var(--pw)"};
+const STEPS = CARDS.filter(k => +k.NR <= 9);
+const HELPS = CARDS.filter(k => k.TYP === "technik" || k.TYP === "wissen");
+const LINKS = {
+  makecode:["MakeCode öffnen","https://makecode.microbit.org"],
+  tinkercad:["Tinkercad öffnen","https://www.tinkercad.com"],
+  prusa:["Prusa-Hilfe: Erster Druck mit PrusaSlicer","https://help.prusa3d.com/de/article/erster-druck-mit-prusaslicer_1753"]
+};
+const HELPFOR = {4:["T1","W1"],5:["W1","W2","W3","T1"],6:[],7:["T2","W4","W5","W6"],8:["W6","W3"]};
+const EXTFOR = {5:["makecode"],7:["tinkercad","prusa"],8:["makecode"],T1:["makecode"],W2:["makecode"],W3:["makecode"],W4:["tinkercad"],W5:["prusa"]};
+/* Lerndoku-Felder je Schritt; r = Reflexionsfrage */
+const F = {
+ 0:[{id:"erwartung",l:"Was erwartest du von diesem Projekt? Was ist dir noch unklar?",r:1}],
+ 1:[{id:"sammlung",l:"Meine Problemsammlung – mindestens 10, eine Zeile pro Problem",rows:7},
+    {id:"problem",l:"Mein Problem: Was genau? Wann? Wie oft?"},
+    {id:"warum",l:"Warum hast du gerade dieses Problem gewählt?",r:1},
+    {id:"lp",l:"Was hat die Lehrperson zu deiner Wahl gesagt?",r:1}],
+ 2:[{id:"strich",l:"Strichliste: Wann trat das Problem auf? (Uhrzeit · was ich gerade machte)",rows:5},
+    {id:"int1",l:"Interview 1 – Notizen"},{id:"int2",l:"Interview 2 – Notizen"},
+    {id:"frage",l:"Meine Frage: «Wie könnte ich …?»",rows:2},
+    {id:"ueberrascht",l:"Was hat dich beim Beobachten oder in den Interviews überrascht?",r:1},
+    {id:"neu",l:"Was weisst du jetzt über dein Problem, das du vorher nicht wusstest?",r:1}],
+ 3:[{id:"idee1",l:"Idee 1 – Wo ist das Gerät? Was merkt es? Wie meldet es sich?"},{id:"idee2",l:"Idee 2"},{id:"idee3",l:"Idee 3"},
+    {id:"schwer",l:"Welche Idee war am schwierigsten zu finden – und warum?",r:1}],
+ 4:[{id:"bauteiltests",l:"Ergebnisse meiner Bauteil-Tests (was getestet, welches Ergebnis)",rows:4},
+    {id:"bewertung",l:"Meine 3 Kriterien und die Bewertung der Ideen"},
+    {id:"wahl",l:"Meine Wahl und warum"},
+    {id:"grenzen",l:"Was können die Bauteile nicht, obwohl du es gedacht hast?",r:1}],
+ 5:[{id:"ablauf",l:"Ablauf in Worten: «Wenn …, dann …»",rows:4},
+    {id:"fehler",l:"Was hat auf Anhieb funktioniert, was nicht? Wie hast du den Fehler gefunden?",r:1}],
+ 6:[{id:"tests",l:"tests"},
+    {id:"testueberraschung",l:"Was hat dich beim Test am meisten überrascht?",r:1},
+    {id:"form",l:"Was hast du über die Form deines Prototyps gelernt (Ort, Halt, Richtung)?",r:1}],
+ 7:[{id:"masse",l:"Meine Masse für das Druckteil (in mm)",rows:3},
+    {id:"druckzeit",l:"Druckzeit laut PrusaSlicer",rows:1},
+    {id:"formwechsel",l:"Was hat der Test an der Form deines Teils verändert?",r:1}],
+ 8:[{id:"tests",l:"tests"},
+    {id:"wirkung",l:"Welche Änderung hat am meisten bewirkt?",r:1},
+    {id:"schlechter",l:"Hat eine Änderung etwas schlechter gemacht? Was hast du daraus gelernt?",r:1}],
+ 9:[{id:"p_problem",l:"Pitch – Problem: Was stört? Wann, wie oft? Wer kennt es noch?",rows:2},
+    {id:"p_loesung",l:"Pitch – Lösung: Was macht dein Prototyp?",rows:2},
+    {id:"p_demo",l:"Pitch – Demo: Was zeigst du?",rows:2},
+    {id:"p_ausblick",l:"Pitch – Ausblick: Was wäre in Version 3 besser?",rows:2},
+    {id:"stolz",l:"Worauf bist du stolz?",r:1},
+    {id:"anders",l:"Was machst du beim nächsten Projekt anders?",r:1}]
+};
+const SCALE = ["noch unsicher","geht so","ziemlich sicher","sicher"];
+const KEY = "echtes-problem-lerndoku-v1";
+let S = {name:"",klasse:"",f:{},todo:{},done:{},scale:{},tests:[]}, canStore = true;
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch(e){ canStore = false; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true; } catch(e){ canStore = false; } storeMsg(); ringDraw(); navDraw(); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const L = a => (a||[]).filter(Boolean);
+let view = "s0", lastStep = "s0", delArm = -1;
+
+function ringSvg(p, big){
+  let s = ""; const r = 15, n = 7, gap = .16;
+  for (let i = 0; i < n; i++){
+    const a0 = -Math.PI/2 + i*2*Math.PI/n + gap/2, a1 = -Math.PI/2 + (i+1)*2*Math.PI/n - gap/2;
+    const pt = a => (20 + r*Math.cos(a)).toFixed(2) + "," + (20 + r*Math.sin(a)).toFixed(2);
+    let col, w = 5;
+    if (big){ const done = STEPS.filter(k => +k.PHASE === i).every(k => S.done[k.NR]); col = done ? PC[i] : "rgba(255,255,255,.18)"; w = 6; }
+    else { col = i === p ? "var(--acc)" : (i < p ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.16)"); if (i === p) w = 6.4; }
+    s += `<path d="M${pt(a0)} A${r},${r} 0 0 1 ${pt(a1)}" stroke="${col}" stroke-width="${w}" fill="none"/>`;
+  }
+  if (big){ const d = STEPS.filter(k => S.done[k.NR]).length; s += `<text x="20" y="24" text-anchor="middle" style="font:700 11px Lexend,sans-serif;fill:#fff">${d}/${STEPS.length}</text>`; }
+  return s;
+}
+const ringDraw = () => { $("bigring").innerHTML = ringSvg(-1, true); };
+function navDraw(){
+  $("steps").innerHTML = STEPS.map(k => `<li><button data-v="s${k.NR}" class="${view==="s"+k.NR?"on":""}" style="--c:${TC[k.TYP]}" title="${esc(k.TITEL)}"><span class="n">${esc(k.BADGE)}</span><span class="t">${esc(k.TITEL)}</span><span class="ok ${S.done[k.NR]?"y":""}"></span></button></li>`).join("");
+  $("helps").innerHTML = HELPS.map(k => `<button class="chip ${k.TYP==="technik"?"t":""} ${view===k.BADGE?"on":""}" data-v="${esc(k.BADGE)}" title="${esc(k.TITEL)}">${esc(k.BADGE)}</button>`).join("");
+  $("dokuBtn").classList.toggle("on", view === "doku");
+}
+function storeMsg(){ $("store").textContent = canStore ? "Deine Einträge werden in diesem Browser gespeichert. Am Ende jeder Lektion: in der Lerndoku eine Sicherung herunterladen." : "Achtung: Dieser Browser speichert nichts. Lade am Ende jeder Lektion eine Sicherung herunter (Meine Lerndoku)."; }
+
+function listPanel(title, arr){
+  arr = L(arr); if (!arr.length) return "";
+  if (/zeitplan/i.test(title||"")) return `<div class="tile"><span class="lbl">${esc(title)}</span><div class="plan">${arr.map(s => { const [a,b] = s.split("|"); return `<div><b>${esc(a)}</b>${esc(b||"")}</div>`; }).join("")}</div></div>`;
+  if (!title && arr.length === 1) return `<div class="note i">${esc(arr[0])}</div>`;
+  return `<div class="tile">${title?`<span class="lbl">${esc(title)}</span>`:""}<ul class="list">${arr.map(s => { const i = s.indexOf("|"); return i < 0 ? `<li>${esc(s)}</li>` : `<li><b>${esc(s.slice(0,i))}</b><em>${esc(s.slice(i+1))}</em></li>`; }).join("")}</ul></div>`;
+}
+function cardTop(k){
+  const isW = k.TYP === "wissen", p = String(k.PHASE ?? "") === "" ? -1 : +k.PHASE;
+  const img = SVG[String(k.BILD||"").trim()];
+  const helps = L(HELPFOR[k.NR] || []).map(b => `<button class="chip ${b[0]==="T"?"t":""}" data-v="${b}">Hilfe ${b}</button>`).join("");
+  const ext = L(EXTFOR[k.NR] || EXTFOR[k.BADGE] || []).map(x => `<a class="ext" href="${LINKS[x][1]}" target="_blank" rel="noopener">${LINKS[x][0]}</a>`).join("");
+  const todoKey = k.NR;
+  return `<div class="head ${isW?"w":""}"><div class="badge">${esc(k.BADGE)}</div><div><div class="kick"><b>${esc(k.REIHE)}</b> · ${esc(k.TAGS)}</div><h2>${esc(k.TITEL)}</h2></div>
+    ${p >= 0 ? `<svg class="ring" viewBox="0 0 40 40" aria-label="Making Circle: ${esc(PH[p])}">${ringSvg(p)}</svg>` : ""}</div>
+   <div class="body"><div class="col">
+     <div class="ziel"><small>Ziel</small><p>${esc(k.ZIEL)}</p></div>
+     <div class="tile"><span class="lbl">${esc(k.AUFGABE_TITEL||"Aufgabe")}</span><ul class="todo">${L(k.AUFGABE).map((a,i) => {
+        const id = `t${todoKey}_${i}`; return `<li><label><input type="checkbox" data-todo="${id}" ${S.todo[id]?"checked":""}><span>${esc(a)}</span></label></li>`; }).join("")}</ul></div>
+     ${k.HINWEIS?`<div class="note i">${esc(k.HINWEIS)}</div>`:""}
+     ${k.WICHTIG?`<div class="note x"><b>Wichtig:</b> ${esc(k.WICHTIG)}</div>`:""}
+   </div><div class="col">
+     ${listPanel(k.RECHTS_TITEL, k.RECHTS_LISTE)}
+     ${img?`<div class="tile">${k.BILD_TITEL?`<span class="lbl">${esc(k.BILD_TITEL)}</span>`:""}<div class="ill-box">${img}</div></div>`:""}
+     ${listPanel(k.RECHTS2_TITEL, k.RECHTS2_LISTE)}
+     ${helps||ext?`<div class="tile"><span class="lbl">Hilfen und Links</span><div class="help">${helps}${ext}</div></div>`:""}
+   </div></div>`;
+}
+function fieldHtml(nr, f){
+  const v = (S.f[nr]||{})[f.id] || "";
+  return `<div class="field"><label for="f_${nr}_${f.id}">${esc(f.l)}</label><textarea id="f_${nr}_${f.id}" data-f="${nr}|${f.id}" rows="${f.rows||3}">${esc(v)}</textarea></div>`;
+}
+function testsHtml(nr){
+  const t = S.tests;
+  return `<div class="tests"><span class="lbl">Testprotokoll – alle Tests</span>${t.length ? t.map((x,i) => `<div class="test"><header><span>Test ${i+1}</span><button class="btn sm del" data-del="${i}">${delArm===i?"Wirklich entfernen?":"Entfernen"}</button></header>
+     <div class="g2">${[["erwartet","Was habe ich erwartet?"],["passiert","Was ist passiert?"],["person","Was sagt die Testperson?"],["aendern","Was ändere ich als Nächstes?"]].map(([id,l]) =>
+       `<div class="field"><label for="t_${i}_${id}">${l}</label><textarea id="t_${i}_${id}" data-t="${i}|${id}" rows="2">${esc(x[id]||"")}</textarea></div>`).join("")}</div></div>`).join("")
+     : `<div class="msg">Noch kein Test eingetragen.</div>`}
+    <div><button class="btn alt" data-addtest="1">+ Test ${t.length+1} eintragen</button></div></div>`;
+}
+function stepView(k){
+  const nr = k.NR, fs = F[nr] || [];
+  const plain = fs.filter(f => !f.r), refl = fs.filter(f => f.r);
+  const i = STEPS.indexOf(k), prev = STEPS[i-1], next = STEPS[i+1];
+  return `<article class="card" style="--acc:${TC[k.TYP]}">${cardTop(k)}
+   <section class="doku"><h3>Deine Lerndoku<span>${esc(PH[+k.PHASE])}</span></h3>
+    ${plain.map(f => f.id === "tests" ? testsHtml(nr) : fieldHtml(nr, f)).join("")}
+    <div class="refl"><b>Reflexion</b>${refl.map(f => fieldHtml(nr, f)).join("")}
+     <div class="field"><span class="lbl" style="margin:0">Wie sicher fühlst du dich nach diesem Schritt?</span><div class="scale" role="radiogroup">${SCALE.map((s,j) =>
+       `<label><input type="radio" name="sc${nr}" value="${j}" data-scale="${nr}" ${S.scale[nr]===j?"checked":""}><span>${s}</span></label>`).join("")}</div></div></div>
+    <label class="done"><input type="checkbox" data-done="${nr}" ${S.done[nr]?"checked":""}><span>${esc(k.ABSCHLUSS||"Erledigt")}</span></label>
+    <div class="nav">${prev?`<button class="btn alt" data-v="s${prev.NR}">← ${esc(prev.TITEL)}</button>`:"<span></span>"}${next?`<button class="btn" data-v="s${next.NR}">${esc(next.TITEL)} →</button>`:`<button class="btn" data-v="doku">Zur Lerndoku →</button>`}</div>
+   </section></article>`;
+}
+function helpView(k){
+  return `<article class="card" style="--acc:${TC[k.TYP]}">${cardTop(k)}<section class="doku"><div class="nav"><button class="btn alt" data-v="${lastStep}">← Zurück zu Schritt ${esc(lastStep.slice(1))}</button></div></section></article>`;
+}
+function dokuText(){
+  const out = [`LERNDOKU · EIN ECHTES PROBLEM LÖSEN`, `${S.name||"Name ?"} · ${S.klasse||"Klasse ?"}`, ""];
+  STEPS.forEach(k => {
+    out.push(`── ${k.BADGE} · ${k.TITEL} (${PH[+k.PHASE]})${S.done[k.NR]?" ✓":""}`);
+    (F[k.NR]||[]).forEach(f => {
+      if (f.id === "tests"){ if (k.NR === "6") S.tests.forEach((x,i) => out.push(`Test ${i+1}\n  erwartet: ${x.erwartet||""}\n  passiert: ${x.passiert||""}\n  Testperson: ${x.person||""}\n  ändere: ${x.aendern||""}`)); return; }
+      const v = ((S.f[k.NR]||{})[f.id]||"").trim(); if (v) out.push(`${f.r?"[Reflexion] ":""}${f.l}\n${v}`);
+    });
+    if (S.scale[k.NR] != null) out.push(`Selbsteinschätzung: ${SCALE[S.scale[k.NR]]}`);
+    out.push("");
+  });
+  return out.join("\n");
+}
+function dokuView(){
+  const n = STEPS.filter(k => S.done[k.NR]).length;
+  return `<article class="card" style="--acc:var(--p6)"><div class="head"><div class="badge">L</div><div><div class="kick"><b>MEINE LERNDOKU</b> · ${n} VON ${STEPS.length} SCHRITTEN ERLEDIGT</div><h2>Alles auf einen Blick</h2></div></div>
+   <section class="doku" style="border-top:0">
+    <div class="row"><button class="btn" id="copy">Text kopieren</button><button class="btn alt" id="dlTxt">Als Textdatei speichern</button><button class="btn alt" id="dlJson">Sicherung herunterladen</button>
+      <label class="btn alt" style="display:inline-flex;align-items:center">Sicherung laden<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    <div class="msg" id="dmsg">Den Text kannst du in OneNote, LearningView oder Teams einfügen. Mit der Sicherung holst du deine Einträge auf einem anderen Computer zurück.</div>
+    <div class="pre" id="dtext"></div>
+    <div class="row"><button class="btn sm del" id="wipe">Alle Einträge löschen</button></div>
+   </section></article>`;
+}
+let downloads = null;
+async function saveFile(filename, data, type){
+  if (downloads){ try { await downloads.save({filename, data}); return true; } catch(e){ /* weiter mit Fallback */ } }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], {type})); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return true; } catch(e){ return false; }
+}
+const fileBase = () => "Lerndoku-" + (S.name||"ohne-Name").replace(/[^\wäöüÄÖÜ-]+/g,"-");
+function render(){
+  const m = $("main");
+  if (view === "doku"){ m.innerHTML = dokuView(); $("dtext").textContent = dokuText(); bindDoku(); }
+  else if (view[0] === "s"){ const k = STEPS.find(x => "s"+x.NR === view) || STEPS[0]; lastStep = "s"+k.NR; m.innerHTML = stepView(k); }
+  else { const k = HELPS.find(x => x.BADGE === view); if (k) m.innerHTML = helpView(k); else { view = "s0"; return render(); } }
+  navDraw(); ringDraw();
+}
+function go(v){ view = v; delArm = -1; try { history.replaceState(null, "", "#" + v.toLowerCase()); } catch(e){} render(); window.scrollTo({top:0}); }
+function fromHash(){ const h = (location.hash||"").slice(1).toLowerCase(); if (!h) return "s0"; if (h === "doku") return "doku"; if (/^s\d$/.test(h)) return h; const k = HELPS.find(x => x.BADGE.toLowerCase() === h); return k ? k.BADGE : "s0"; }
+function bindDoku(){
+  const msg = t => { $("dmsg").textContent = t; };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(dokuText()); msg("Kopiert. Jetzt in OneNote, LearningView oder Teams einfügen."); } catch(e){ const r = document.createRange(); r.selectNodeContents($("dtext")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); msg("Kopieren ging nicht automatisch. Der Text ist markiert – drück Strg + C."); } };
+  $("dlTxt").onclick = async () => msg(await saveFile(fileBase()+".txt", dokuText(), "text/plain") ? "Textdatei gespeichert." : "Speichern ging nicht. Nutze «Text kopieren».");
+  $("dlJson").onclick = async () => msg(await saveFile(fileBase()+".json", JSON.stringify(S, null, 1), "application/json") ? "Sicherung gespeichert. Bewahre sie gut auf." : "Speichern ging nicht. Nutze «Text kopieren».");
+  $("imp").onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const d = JSON.parse(t); if (!d || typeof d !== "object" || !d.f) throw 0; S = Object.assign({name:"",klasse:"",f:{},todo:{},done:{},scale:{},tests:[]}, d); $("name").value = S.name; $("klasse").value = S.klasse; save(); render(); $("dmsg").textContent = "Sicherung geladen."; } catch(x){ msg("Diese Datei ist keine gültige Sicherung."); } }); };
+  let armed = false;
+  $("wipe").onclick = () => { if (!armed){ armed = true; $("wipe").textContent = "Wirklich alles löschen? Nochmals klicken"; return; }
+    S = {name:"",klasse:"",f:{},todo:{},done:{},scale:{},tests:[]}; $("name").value = ""; $("klasse").value = ""; save(); render(); };
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (b){ go(b.dataset.v); return; }
+  const a = e.target.closest("[data-addtest]"); if (a){ S.tests.push({}); save(); render(); const last = document.querySelector(`[data-t="${S.tests.length-1}|erwartet"]`); if (last) last.focus(); return; }
+  const d = e.target.closest("[data-del]"); if (d){ const i = +d.dataset.del; if (delArm !== i){ delArm = i; render(); return; } S.tests.splice(i,1); delArm = -1; save(); render(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.f){ const [nr,id] = t.dataset.f.split("|"); (S.f[nr] = S.f[nr] || {})[id] = t.value; save(); }
+  else if (t.dataset.t){ const [i,id] = t.dataset.t.split("|"); S.tests[+i][id] = t.value; save(); }
+  else if (t.id === "name" || t.id === "klasse"){ S[t.id] = t.value; save(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.todo){ S.todo[t.dataset.todo] = t.checked; save(); }
+  else if (t.dataset.done){ S.done[t.dataset.done] = t.checked; save(); }
+  else if (t.dataset.scale){ S.scale[t.dataset.scale] = +t.value; save(); }
+});
+$("dokuBtn").onclick = () => go("doku");
+window.addEventListener("hashchange", () => { const v = fromHash(); if (v !== view){ view = v; render(); } });
+$("name").value = S.name; $("klasse").value = S.klasse;
+view = fromHash(); storeMsg(); render();
+if (window.claude && claude.use) claude.use("downloads").then(d => { downloads = d; }).catch(() => {});
+}
+</script>
+</body>
+</html>
